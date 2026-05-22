@@ -5,18 +5,6 @@ import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import en from "./src/i18n/locales/en.json";
 
-const i18nForTest = i18n.createInstance();
-i18nForTest.use(initReactI18next).init({
-  lng: "en",
-  fallbackLng: "en",
-  resources: { en: { translation: en } },
-  interpolation: { escapeValue: false },
-  initImmediate: false,
-});
-// Components use t() calls with English fallback, but in test environment
-// we mock the hook to return the key's fallback value (2nd argument) or the key itself.
-import { vi } from "vitest";
-
 const mockTFunction = vi.fn((key: string, ...args: unknown[]) => {
   // args[0] can be an object with interpolation variables like { count, name }
   const interpVars = (args[0] && typeof args[0] === "object") ? (args[0] as Record<string, unknown>) : {};

@@ -390,7 +390,7 @@ function ActorIdentity({ evt, agentMap, userProfileMap }: { evt: ActivityEvent; 
   if (evt.actorType === "system") return <Identity name={t("common.system", "System")} size="sm" />;
   if (evt.actorType === "user") {
     const profile = userProfileMap?.get(id);
-    return <Identity name={profile?.label ?? t("nav.dashboard", "Board")} avatarUrl={profile?.image} size="sm" />;
+    return <Identity name={profile?.label ?? t("common.board", "Board")} avatarUrl={profile?.image} size="sm" />;
   }
   return <Identity name={id || t("common.unknown", "Unknown")} size="sm" />;
 }

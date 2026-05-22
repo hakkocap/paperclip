@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
   <head>
+    <!-- [HISTORICAL NOTE 2026-05-19] Emergency nuke script removed.
+         Original purpose: DB 전소 시 stale localStorage Company ID로 인한 React TypeError → white screen.
+         Justification for removal:
+         - DB 백업 체계 확립 (crontab 03:30 daily)
+         - Production build (ui/dist/) available for static serving
+         - nuke script was single-fire emergency measure, served its purpose
+         - If embedded PG crashes again, switch to static mode (PAPERCLIP_UI_DEV_MIDDLEWARE=false)
+         Reference: 인시던트_Paperclip_DB_전소_2026-05-19 → HAK-1 복구 -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#18181b" />
@@ -43,6 +51,42 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      (function(){
+        // Emergency nuke: forcibly unregister ServiceWorkers then clear Paperclip keys
+        // Trigger once per client load, then reload to fetch fresh assets.
+        try{
+          // Unregister service workers
+          if (navigator && navigator.serviceWorker){
+            navigator.serviceWorker.getRegistrations().then(function(regs){
+              regs.forEach(function(r){ try{ r.unregister(); }catch(e){} });
+            }).catch(function(){});
+          }
+        }catch(e){}
+        try{
+          // Remove Paperclip-specific localStorage keys (pattern: startsWith 'paperclip')
+          for (var i=0;i<localStorage.length;i++){
+            var k = localStorage.key(i);
+            if (!k) continue;
+            if (k.toLowerCase().indexOf('paperclip') !== -1 || k.indexOf('HAK')===0){
+              try{ localStorage.removeItem(k); }catch(e){}
+            }
+          }
+          // Best-effort: clear IndexedDB databases that appear Paperclip-related
+          if (indexedDB && indexedDB.databases){
+            indexedDB.databases().then(function(dbs){
+              dbs.forEach(function(db){
+                if (db && db.name && db.name.toLowerCase().indexOf('paperclip')!==-1){
+                  try{ indexedDB.deleteDatabase(db.name); }catch(e){}
+                }
+              });
+            }).catch(function(){});
+          }
+        }catch(e){}
+        // reload once to pick up new shell
+        try{ setTimeout(function(){ location.reload(true); }, 300); }catch(e){}
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

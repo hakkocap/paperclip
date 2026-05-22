@@ -744,7 +744,7 @@ export function Inbox() {
 
   useEffect(() => {
     setBreadcrumbs([{ label: t("inbox.title") }]);
-  }, [setBreadcrumbs]);
+  }, [setBreadcrumbs, t]);
 
   useEffect(() => {
     saveLastInboxTab(tab);

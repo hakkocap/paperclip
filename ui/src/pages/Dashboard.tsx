@@ -53,7 +53,7 @@ export function Dashboard() {
 
   useEffect(() => {
     setBreadcrumbs([{ label: t("dashboard.title") }]);
-  }, [setBreadcrumbs]);
+  }, [setBreadcrumbs, t]);
 
   const { data, isLoading, error } = useQuery({
     queryKey: queryKeys.dashboard(selectedCompanyId!),

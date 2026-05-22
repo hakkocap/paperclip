@@ -1,5 +1,5 @@
 import type { Request } from "express";
-import { forbidden, unauthorized } from "../errors.js";
+import { badRequest, forbidden, unauthorized } from "../errors.js";
 
 export function assertAuthenticated(req: Request) {
   if (req.actor.type === "none") {
@@ -39,7 +39,14 @@ export function assertInstanceAdmin(req: Request) {
   throw forbidden("Instance admin access required");
 }
 
+function assertCompanyIdIsUuid(companyId: string): void {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(companyId)) {
+    throw badRequest("Invalid company identifier: expected a UUID");
+  }
+}
+
 export function assertCompanyAccess(req: Request, companyId: string) {
+  assertCompanyIdIsUuid(companyId);
   assertAuthenticated(req);
   if (req.actor.type === "agent" && req.actor.companyId !== companyId) {
     throw forbidden("Agent key cannot access another company");

@@ -1187,22 +1187,33 @@ function SummaryRow({ label, children }: { label: string; children: React.ReactN
 
 function LatestRunCard({ runs, agentId }: { runs: HeartbeatRun[]; agentId: string }) {
   const { t } = useTranslation();
-  if (runs.length === 0) return null;
+  const hasRuns = runs.length > 0;
 
-  const sorted = [...runs].sort(
-    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+  // All hooks must be called unconditionally — sort/memo AFTER hooks
+  const sorted = useMemo(() =>
+    hasRuns
+      ? [...runs].sort(
+          (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        )
+      : [],
+    [hasRuns, runs]
   );
 
-  const liveRun = sorted.find((r) => r.status === "running" || r.status === "queued");
-  const run = liveRun ?? sorted[0];
-  const isLive = run.status === "running" || run.status === "queued";
-  const statusInfo = runStatusIcons[run.status] ?? { icon: Clock, color: "text-neutral-400" };
-  const StatusIcon = statusInfo.icon;
-  const summaryRaw = run.resultJson
-    ? String((run.resultJson as Record<string, unknown>).summary ?? (run.resultJson as Record<string, unknown>).result ?? "")
-    : run.error ?? "";
+  const topRun = sorted[0] ?? null;
+  const liveRun = hasRuns ? sorted.find((r) => r.status === "running" || r.status === "queued") : null;
+  const run = liveRun ?? topRun;
 
-  // Extract a clean 2-3 line excerpt: first non-empty, non-header, non-list-mark lines
+  // Hooks that depend on run data — guarded with null-safe access
+  const isLive = Boolean(run && (run.status === "running" || run.status === "queued"));
+  const statusInfo = run
+    ? (runStatusIcons[run.status] ?? { icon: Clock, color: "text-neutral-400" })
+    : { icon: Clock, color: "text-muted-foreground" };
+  const StatusIcon = statusInfo.icon;
+  const summaryRaw = run
+    ? String((run.resultJson as Record<string, unknown> | undefined)?.summary ?? (run.resultJson as Record<string, unknown> | undefined)?.result ?? run.error ?? "")
+    : "";
+
+  // useMemo is always called — summaryRaw will be "" when no run data
   const summary = useMemo(() => {
     if (!summaryRaw) return "";
     const lines = summaryRaw
@@ -1232,43 +1243,33 @@ function LatestRunCard({ runs, agentId }: { runs: HeartbeatRun[]; agentId: strin
           )}
           {isLive ? t("agent.liveRun", "Live Run") : t("agent.latestRun", "Latest Run")}
         </h3>
-        <Link
-          to={`/agents/${agentId}/runs/${run.id}`}
-          className="shrink-0 text-xs text-muted-foreground hover:text-foreground transition-colors no-underline"
-        >
-          {t("agent.viewDetails", "View details")} &rarr;
-        </Link>
       </div>
 
-      <Link
-        to={`/agents/${agentId}/runs/${run.id}`}
-        className={cn(
-          "block border rounded-lg p-4 space-y-2 w-full no-underline transition-colors hover:bg-muted/50 cursor-pointer",
-          isLive ? "border-cyan-500/30 shadow-[0_0_12px_rgba(6,182,212,0.08)]" : "border-border"
-        )}
-      >
-        <div className="flex items-center gap-2">
-          <StatusIcon className={cn("h-3.5 w-3.5", statusInfo.color, run.status === "running" && "animate-spin")} />
-          <StatusBadge status={run.status} />
-          <span className="font-mono text-xs text-muted-foreground">{run.id.slice(0, 8)}</span>
-          <span className={cn(
-            "inline-flex items-center rounded-full px-1.5 py-0.5 text-[10px] font-medium",
-            run.invocationSource === "timer" ? "bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300"
-              : run.invocationSource === "assignment" ? "bg-violet-100 text-violet-700 dark:bg-violet-900/50 dark:text-violet-300"
-              : run.invocationSource === "on_demand" ? "bg-cyan-100 text-cyan-700 dark:bg-cyan-900/50 dark:text-cyan-300"
-              : "bg-muted text-muted-foreground"
-          )}>
-            {sourceLabel(t, run.invocationSource)}
-          </span>
-          <span className="ml-auto text-xs text-muted-foreground">{relativeTime(run.createdAt)}</span>
-        </div>
-
-        {summary && (
-          <div className="overflow-hidden max-h-16">
-            <MarkdownBody className="[&>*:first-child]:mt-0 [&>*:last-child]:mb-0">{summary}</MarkdownBody>
+      {run ? (
+        <Link
+          to={`/agents/${agentId}/runs/${run.id}`}
+          className={cn(
+            "block border rounded-lg p-4 space-y-2 w-full no-underline transition-colors hover:bg-muted/50 cursor-pointer",
+            isLive ? "border-cyan-500/30 shadow-[0_0_12px_rgba(6,182,212,0.08)]" : "border-border"
+          )}
+        >
+          <div className="flex items-center gap-2">
+            <StatusIcon className={cn("h-3.5 w-3.5", statusInfo.color, run.status === "running" && "animate-spin")} />
+            <StatusBadge status={run.status} />
+            <span className="font-mono text-xs text-muted-foreground">{relativeTime(run.createdAt)}</span>
           </div>
-        )}
-      </Link>
+
+          {summary && (
+            <div className="overflow-hidden max-h-16">
+              <MarkdownBody className="[&>*:first-child]:mt-0 [&>*:last-child]:mb-0">{summary}</MarkdownBody>
+            </div>
+          )}
+        </Link>
+      ) : (
+        <div className="block border border-dashed border-border rounded-lg p-6 text-center text-sm text-muted-foreground">
+          {t("agent.noRuns", "No runs yet")}
+        </div>
+      )}
     </div>
   );
 }
