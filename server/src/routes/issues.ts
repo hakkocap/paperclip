@@ -11,6 +11,7 @@ import {
   issueRelations,
   issues as issueRows,
   projectWorkspaces,
+  companies,
 } from "@paperclipai/db";
 import {
   addIssueCommentSchema,
@@ -41,6 +42,7 @@ import {
   updateIssueSchema,
   getClosedIsolatedExecutionWorkspaceMessage,
   isClosedIsolatedExecutionWorkspace,
+  isUuidLike,
   normalizeIssueIdentifier as normalizeIssueReferenceIdentifier,
   type CompanySearchQuery,
   type CompanySearchResponse,
@@ -1412,8 +1414,22 @@ export function issueRoutes(
     res.json(result);
   });
 
+  /** Resolve a company identifier that may be a UUID or a human-readable
+   * issuePrefix (e.g. "HAK") into the canonical UUID before any SQL touches it. */
+  async function normalizeCompanyId(raw: string): Promise<string> {
+    if (isUuidLike(raw)) return raw;
+    const row = await db
+      .select({ id: companies.id })
+      .from(companies)
+      .where(eq(companies.issuePrefix, raw.toUpperCase()))
+      .limit(1);
+    const found = row[0];
+    if (!found) throw unprocessable(`Unknown company: "${raw}"`);
+    return found.id;
+  }
+
   router.get("/companies/:companyId/issues", async (req, res) => {
-    const companyId = req.params.companyId as string;
+    const companyId = await normalizeCompanyId(req.params.companyId!);
     assertCompanyAccess(req, companyId);
     const assigneeUserFilterRaw = req.query.assigneeUserId as string | undefined;
     const touchedByUserFilterRaw = req.query.touchedByUserId as string | undefined;
@@ -1476,9 +1492,17 @@ export function issueRoutes(
     }
     const offset = parsedOffset ?? 0;
 
+    // Normalize potential array-valued query params into single string values
+    const statusRaw = req.query.status as string | string[] | undefined;
+    const status = typeof statusRaw === "string"
+      ? statusRaw
+      : Array.isArray(statusRaw) && statusRaw.length
+        ? String(statusRaw[0])
+        : undefined;
+
     const result = await svc.list(companyId, {
       attention: attention === "blocked" ? "blocked" : undefined,
-      status: req.query.status as string | undefined,
+      status,
       assigneeAgentId: req.query.assigneeAgentId as string | undefined,
       participantAgentId: req.query.participantAgentId as string | undefined,
       assigneeUserId,
