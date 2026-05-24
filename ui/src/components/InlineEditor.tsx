@@ -64,6 +64,8 @@ export function InlineEditor({
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const markdownRef = useRef<MarkdownEditorRef>(null);
   const autosaveDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isComposingRef = useRef(false);
+
   const blurCommitFrameRef = useRef<(() => void) | null>(null);
   const pendingFocusFrameRef = useRef<number | null>(null);
   const justEnteredEditRef = useRef(false);
@@ -238,7 +240,12 @@ export function InlineEditor({
       }
       return;
     }
+    // If IME composition is active, delay autosave until compositionend.
     markDirty();
+    if (isComposingRef.current) {
+      // Do not schedule autosave while composing — commit on compositionend.
+      return;
+    }
     if (autosaveDebounceRef.current) {
       clearTimeout(autosaveDebounceRef.current);
     }
