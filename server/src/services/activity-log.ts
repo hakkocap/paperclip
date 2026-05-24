@@ -10,6 +10,19 @@ import { logger } from "../middleware/logger.js";
 import type { PluginEventBus } from "./plugin-event-bus.js";
 import { instanceSettingsService } from "./instance-settings.js";
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function isUuidLike(value: string | null | undefined | false): boolean {
+  if (typeof value !== "string") return false;
+  return UUID_RE.test(value.trim());
+}
+
+function toNullableUuid(value: string | number | null | undefined): string | null {
+  if (value === null || value === undefined) return null;
+  const str = typeof value === "number" ? String(value) : value;
+  return isUuidLike(str) ? str.trim() : null;
+}
+
 const PLUGIN_EVENT_SET: ReadonlySet<string> = new Set(PLUGIN_EVENT_TYPES);
 const ACTIVITY_ACTION_TO_PLUGIN_EVENT: Readonly<Record<string, PluginEventType>> = {
   issue_comment_added: "issue.comment.created",
@@ -77,8 +90,8 @@ export async function logActivity(db: Db, input: LogActivityInput) {
     action: input.action,
     entityType: input.entityType,
     entityId: input.entityId,
-    agentId: input.agentId ?? null,
-    runId: input.runId ?? null,
+    agentId: toNullableUuid(input.agentId),
+    runId: toNullableUuid(input.runId),
     details: redactedDetails,
   });
 

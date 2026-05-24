@@ -213,9 +213,26 @@ export function useLiveRunTranscripts({
     let cancelled = false;
 
     const readRunLog = async (run: RunTranscriptSource) => {
+      // Skip polling for terminal runs that have no persisted log reference. This
+      // avoids generating repeated 404 noise when a run finished cancelled and
+      // never produced a persisted transcript (logRef == null).
       if (missingTerminalLogRunIdsRef.current.has(run.id)) {
         return;
       }
+
+      if (isTerminalStatus(run.status) && !run.logRef) {
+        // Mark as hydrated so callers know we've observed this run and won't
+        // continuously attempt to fetch its logs.
+        missingTerminalLogRunIdsRef.current.add(run.id);
+        setHydratedRunIds((prev) => {
+          if (prev.has(run.id)) return prev;
+          const next = new Set(prev);
+          next.add(run.id);
+          return next;
+        });
+        return;
+      }
+
       const offset = logOffsetByRunRef.current.get(run.id) ?? resolveInitialLogOffset(run, logReadLimitBytes);
       try {
         const result = await heartbeatsApi.log(run.id, offset, logReadLimitBytes);

@@ -180,6 +180,22 @@ export function agentRoutes(
   const instanceSettings = instanceSettingsService(db);
   const strictSecretsMode = process.env.PAPERCLIP_SECRETS_STRICT_MODE === "true";
 
+  /**
+   * Resolve a raw companyId that may be a UUID or a human-readable issuePrefix
+   * (e.g. "HAK") into the canonical UUID before any SQL query touches it.
+   */
+  async function normalizeCompanyId(raw: string): Promise<string> {
+    if (isUuidLike(raw)) return raw;
+    const row = await db
+      .select({ id: companies.id })
+      .from(companies)
+      .where(eq(companies.issuePrefix, raw.toUpperCase()))
+      .limit(1);
+    const found = row[0];
+    if (!found) throw unprocessable(`Unknown company: "${raw}"`);
+    return found.id;
+  }
+
   async function assertAgentEnvironmentSelection(
     companyId: string,
     adapterType: string,
@@ -1602,16 +1618,21 @@ export function agentRoutes(
   );
 
   router.get("/companies/:companyId/agents", async (req, res) => {
-    const companyId = req.params.companyId as string;
+    const companyId = await normalizeCompanyId(req.params.companyId!);
     assertCompanyAccess(req, companyId);
-    const unsupportedQueryParams = Object.keys(req.query).sort();
+    const allowedQueryParams = new Set<string>();
+    ["status", "limit"].forEach((k) => { if (req.query[k] !== undefined) allowedQueryParams.add(k); });
+    const unsupportedQueryParams = Object.keys(req.query)
+      .filter((k) => !allowedQueryParams.has(k))
+      .sort();
     if (unsupportedQueryParams.length > 0) {
       res.status(400).json({
         error: `Unsupported query parameter${unsupportedQueryParams.length === 1 ? "" : "s"}: ${unsupportedQueryParams.join(", ")}`,
       });
       return;
     }
-    const result = await svc.list(companyId);
+    const includeTerminated = req.query.status === "all" || req.query.includeTerminated === "true";
+    const result = await svc.list(companyId, { includeTerminated });
     const canReadConfigs = await actorCanReadConfigurationsForCompany(req, companyId);
     if (canReadConfigs) {
       res.json(result);

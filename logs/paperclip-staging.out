@@ -1,0 +1,63 @@
+
+[36m██████╗  █████╗ ██████╗ ███████╗██████╗  ██████╗██╗     ██╗██████╗ [0m
+[36m██╔══██╗██╔══██╗██╔══██╗██╔════╝██╔══██╗██╔════╝██║     ██║██╔══██╗[0m
+[36m██████╔╝███████║██████╔╝█████╗  ██████╔╝██║     ██║     ██║██████╔╝[0m
+[36m██╔═══╝ ██╔══██║██╔═══╝ ██╔══╝  ██╔══██╗██║     ██║     ██║██╔═══╝ [0m
+[36m██║     ██║  ██║██║     ███████╗██║  ██║╚██████╗███████╗██║██║     [0m
+[36m╚═╝     ╚═╝  ╚═╝╚═╝     ╚══════╝╚═╝  ╚═╝ ╚═════╝╚══════╝╚═╝╚═╝     [0m
+[34m  ───────────────────────────────────────────────────────[0m
+[2mMode            [0m [33mexternal-postgres[0m  |  [35mstatic-ui[0m
+[2mDeploy          [0m local_trusted (private)
+[2mBind            [0m loopback [2m(127.0.0.1)[0m
+[2mAuth            [0m [32mready[0m
+[2mServer          [0m 3101
+[2mAPI             [0m http://127.0.0.1:3101/api [2m(health: http://127.0.0.1:3101/api/health)[0m
+[2mUI              [0m http://127.0.0.1:3101
+[2mDatabase        [0m postgresql://paperclip:***@127.0.0.1:55432/paperclip
+[2mMigrations      [0m already applied
+[2mAgent JWT       [0m [33mmissing (run `pnpm paperclipai onboard`)[0m
+[2mHeartbeat       [0m enabled [2m(30000ms)[0m
+[2mDB Backup       [0m enabled [2m(every 60m, keep 7d)[0m
+[2mBackup Dir      [0m /home/hakkocap/.paperclip/instances/default/data/backups
+[2mConfig          [0m /home/hakkocap/.paperclip/instances/default/config.json
+[33m  ───────────────────────────────────────────────────────[0m
+[34m  ───────────────────────────────────────────────────────[0m
+
+[10:52:39] [32mINFO[39m: [36mUsing external PostgreSQL via DATABASE_URL/config[39m
+[10:52:39] [32mINFO[39m: [36mplugin job coordinator started — listening to lifecycle events[39m [90m{"service":"plugin-job-coordinator"}[39m
+[10:52:39] [32mINFO[39m: [36mplugin job scheduler started[39m [90m{"service":"plugin-job-scheduler","tickIntervalMs":30000,"maxConcurrentJobs":10}[39m
+[10:52:39] [32mINFO[39m: [36minitializing plugin tool dispatcher[39m [90m{"service":"plugin-tool-dispatcher"}[39m
+[10:52:39] [32mINFO[39m: [36mplugin-dev-watcher: initialized[39m [90m{"service":"plugin-dev-watcher","resolvesInstalledPlugins":true}[39m
+[10:52:39] [32mINFO[39m: [36mplugin-loader: loading all ready plugins[39m [90m{"service":"plugin-loader"}[39m
+[10:52:39] [32mINFO[39m: [36mAutomatic database backups enabled[39m [90m{"intervalMinutes":60,"retentionSource":"instance-settings-db","backupDir":"/home/hakkocap/.paperclip/instances/default/data/backups"}[39m
+[10:52:39] [32mINFO[39m: [36mServer listening on 127.0.0.1:3101[39m
+[10:52:39] [32mINFO[39m: [36mplugin-loader: no ready plugins to load[39m [90m{"service":"plugin-loader"}[39m
+[10:52:39] [32mINFO[39m: [36mloaded tools from ready plugins[39m [90m{"service":"plugin-tool-dispatcher","readyPlugins":0,"registeredTools":0}[39m
+[10:52:39] [32mINFO[39m: [36mplugin tool dispatcher initialized[39m [90m{"service":"plugin-tool-dispatcher","totalTools":0}[39m
+[10:52:39] [32mINFO[39m: [36mGET /health 200[39m
+[10:52:39] [33mWARN[39m: [36mGET /heartbeat-runs?limit=5 404[39m [90m{"reqQuery":{"limit":"5"}}[39m
+[10:53:16] [32mINFO[39m: [36mGET /companies/b7c1553f-06a3-4bf0-8027-8064b27a1796/heartbeat-runs?agentId=59091984-e1c1-4800-9c82-693c8a018fb6&limit=5 200[39m
+[11:52:39] [32mINFO[39m: [36mAutomatic database backup starting[39m [90m{"backupDir":"/home/hakkocap/.paperclip/instances/default/data/backups","trigger":"scheduled"}[39m
+[11:52:39] [32mINFO[39m: [36mAutomatic database backup complete: /home/hakkocap/.paperclip/instances/default/data/backups/paperclip-20260523-115239.sql.gz (638.5K)[39m [90m{"backupFile":"/home/hakkocap/.paperclip/instances/default/data/backups/paperclip-20260523-115239.sql.gz","sizeBytes":653775,"prunedCount":0,"backupDir":"/home/hakkocap/.paperclip/instances/default/data/backups","retention":{"dailyDays":7,"weeklyWeeks":4,"monthlyMonths":1},"trigger":"scheduled","durationMs":233}[39m
+[12:52:39] [32mINFO[39m: [36mAutomatic database backup starting[39m [90m{"backupDir":"/home/hakkocap/.paperclip/instances/default/data/backups","trigger":"scheduled"}[39m
+[12:52:39] [32mINFO[39m: [36mAutomatic database backup complete: /home/hakkocap/.paperclip/instances/default/data/backups/paperclip-20260523-125239.sql.gz (638.5K)[39m [90m{"backupFile":"/home/hakkocap/.paperclip/instances/default/data/backups/paperclip-20260523-125239.sql.gz","sizeBytes":653773,"prunedCount":0,"backupDir":"/home/hakkocap/.paperclip/instances/default/data/backups","retention":{"dailyDays":7,"weeklyWeeks":4,"monthlyMonths":1},"trigger":"scheduled","durationMs":232}[39m
+[13:52:39] [32mINFO[39m: [36mAutomatic database backup starting[39m [90m{"backupDir":"/home/hakkocap/.paperclip/instances/default/data/backups","trigger":"scheduled"}[39m
+[13:52:39] [32mINFO[39m: [36mAutomatic database backup complete: /home/hakkocap/.paperclip/instances/default/data/backups/paperclip-20260523-135239.sql.gz (638.4K)[39m [90m{"backupFile":"/home/hakkocap/.paperclip/instances/default/data/backups/paperclip-20260523-135239.sql.gz","sizeBytes":653766,"prunedCount":0,"backupDir":"/home/hakkocap/.paperclip/instances/default/data/backups","retention":{"dailyDays":7,"weeklyWeeks":4,"monthlyMonths":1},"trigger":"scheduled","durationMs":228}[39m
+[14:52:39] [32mINFO[39m: [36mAutomatic database backup starting[39m [90m{"backupDir":"/home/hakkocap/.paperclip/instances/default/data/backups","trigger":"scheduled"}[39m
+[14:52:39] [32mINFO[39m: [36mAutomatic database backup complete: /home/hakkocap/.paperclip/instances/default/data/backups/paperclip-20260523-145239.sql.gz (638.5K)[39m [90m{"backupFile":"/home/hakkocap/.paperclip/instances/default/data/backups/paperclip-20260523-145239.sql.gz","sizeBytes":653778,"prunedCount":0,"backupDir":"/home/hakkocap/.paperclip/instances/default/data/backups","retention":{"dailyDays":7,"weeklyWeeks":4,"monthlyMonths":1},"trigger":"scheduled","durationMs":227}[39m
+[15:52:39] [32mINFO[39m: [36mAutomatic database backup starting[39m [90m{"backupDir":"/home/hakkocap/.paperclip/instances/default/data/backups","trigger":"scheduled"}[39m
+[15:52:39] [32mINFO[39m: [36mAutomatic database backup complete: /home/hakkocap/.paperclip/instances/default/data/backups/paperclip-20260523-155239.sql.gz (638.4K)[39m [90m{"backupFile":"/home/hakkocap/.paperclip/instances/default/data/backups/paperclip-20260523-155239.sql.gz","sizeBytes":653772,"prunedCount":0,"backupDir":"/home/hakkocap/.paperclip/instances/default/data/backups","retention":{"dailyDays":7,"weeklyWeeks":4,"monthlyMonths":1},"trigger":"scheduled","durationMs":227}[39m
+[16:52:39] [32mINFO[39m: [36mAutomatic database backup starting[39m [90m{"backupDir":"/home/hakkocap/.paperclip/instances/default/data/backups","trigger":"scheduled"}[39m
+[16:52:39] [32mINFO[39m: [36mAutomatic database backup complete: /home/hakkocap/.paperclip/instances/default/data/backups/paperclip-20260523-165239.sql.gz (638.4K)[39m [90m{"backupFile":"/home/hakkocap/.paperclip/instances/default/data/backups/paperclip-20260523-165239.sql.gz","sizeBytes":653767,"prunedCount":0,"backupDir":"/home/hakkocap/.paperclip/instances/default/data/backups","retention":{"dailyDays":7,"weeklyWeeks":4,"monthlyMonths":1},"trigger":"scheduled","durationMs":216}[39m
+[17:52:39] [32mINFO[39m: [36mAutomatic database backup starting[39m [90m{"backupDir":"/home/hakkocap/.paperclip/instances/default/data/backups","trigger":"scheduled"}[39m
+[17:52:39] [32mINFO[39m: [36mAutomatic database backup complete: /home/hakkocap/.paperclip/instances/default/data/backups/paperclip-20260523-175239.sql.gz (638.4K)[39m [90m{"backupFile":"/home/hakkocap/.paperclip/instances/default/data/backups/paperclip-20260523-175239.sql.gz","sizeBytes":653768,"prunedCount":0,"backupDir":"/home/hakkocap/.paperclip/instances/default/data/backups","retention":{"dailyDays":7,"weeklyWeeks":4,"monthlyMonths":1},"trigger":"scheduled","durationMs":232}[39m
+[18:52:39] [32mINFO[39m: [36mAutomatic database backup starting[39m [90m{"backupDir":"/home/hakkocap/.paperclip/instances/default/data/backups","trigger":"scheduled"}[39m
+[18:52:39] [32mINFO[39m: [36mAutomatic database backup complete: /home/hakkocap/.paperclip/instances/default/data/backups/paperclip-20260523-185239.sql.gz (638.4K)[39m [90m{"backupFile":"/home/hakkocap/.paperclip/instances/default/data/backups/paperclip-20260523-185239.sql.gz","sizeBytes":653763,"prunedCount":0,"backupDir":"/home/hakkocap/.paperclip/instances/default/data/backups","retention":{"dailyDays":7,"weeklyWeeks":4,"monthlyMonths":1},"trigger":"scheduled","durationMs":224}[39m
+[19:52:39] [32mINFO[39m: [36mAutomatic database backup starting[39m [90m{"backupDir":"/home/hakkocap/.paperclip/instances/default/data/backups","trigger":"scheduled"}[39m
+[19:52:39] [32mINFO[39m: [36mAutomatic database backup complete: /home/hakkocap/.paperclip/instances/default/data/backups/paperclip-20260523-195239.sql.gz (638.4K)[39m [90m{"backupFile":"/home/hakkocap/.paperclip/instances/default/data/backups/paperclip-20260523-195239.sql.gz","sizeBytes":653763,"prunedCount":0,"backupDir":"/home/hakkocap/.paperclip/instances/default/data/backups","retention":{"dailyDays":7,"weeklyWeeks":4,"monthlyMonths":1},"trigger":"scheduled","durationMs":165}[39m
+[20:52:39] [32mINFO[39m: [36mAutomatic database backup starting[39m [90m{"backupDir":"/home/hakkocap/.paperclip/instances/default/data/backups","trigger":"scheduled"}[39m
+[20:52:39] [32mINFO[39m: [36mAutomatic database backup complete: /home/hakkocap/.paperclip/instances/default/data/backups/paperclip-20260523-205239.sql.gz (638.4K)[39m [90m{"backupFile":"/home/hakkocap/.paperclip/instances/default/data/backups/paperclip-20260523-205239.sql.gz","sizeBytes":653763,"prunedCount":0,"backupDir":"/home/hakkocap/.paperclip/instances/default/data/backups","retention":{"dailyDays":7,"weeklyWeeks":4,"monthlyMonths":1},"trigger":"scheduled","durationMs":224}[39m
+[21:52:39] [32mINFO[39m: [36mAutomatic database backup starting[39m [90m{"backupDir":"/home/hakkocap/.paperclip/instances/default/data/backups","trigger":"scheduled"}[39m
+[21:52:39] [32mINFO[39m: [36mAutomatic database backup complete: /home/hakkocap/.paperclip/instances/default/data/backups/paperclip-20260523-215239.sql.gz (638.4K)[39m [90m{"backupFile":"/home/hakkocap/.paperclip/instances/default/data/backups/paperclip-20260523-215239.sql.gz","sizeBytes":653769,"prunedCount":0,"backupDir":"/home/hakkocap/.paperclip/instances/default/data/backups","retention":{"dailyDays":7,"weeklyWeeks":4,"monthlyMonths":1},"trigger":"scheduled","durationMs":174}[39m
+[22:52:39] [32mINFO[39m: [36mAutomatic database backup starting[39m [90m{"backupDir":"/home/hakkocap/.paperclip/instances/default/data/backups","trigger":"scheduled"}[39m
+[22:52:39] [32mINFO[39m: [36mAutomatic database backup complete: /home/hakkocap/.paperclip/instances/default/data/backups/paperclip-20260523-225239.sql.gz (638.4K)[39m [90m{"backupFile":"/home/hakkocap/.paperclip/instances/default/data/backups/paperclip-20260523-225239.sql.gz","sizeBytes":653763,"prunedCount":0,"backupDir":"/home/hakkocap/.paperclip/instances/default/data/backups","retention":{"dailyDays":7,"weeklyWeeks":4,"monthlyMonths":1},"trigger":"scheduled","durationMs":226}[39m
