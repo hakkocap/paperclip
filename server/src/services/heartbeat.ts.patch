@@ -1,0 +1,47 @@
+*** Begin Patch
+*** Update File: server/src/services/heartbeat.ts
+@@
+-    if (issue.status === "done" || issue.status === "cancelled") {
+-      if (!resumeIntent && !wakeCommentId) {
+-        return {
+-          stale: true,
+-          errorCode: "issue_terminal_status",
+-          reason: `Cancelled because issue reached terminal status (${issue.status}) before the queued run could start`,
+-          details: { issueId, currentStatus: issue.status },
+-        };
+-      }
+-    }
++    if (issue.status === "done" || issue.status === "cancelled") {
++      // Protect recovery-scoped runs from immediate cancellation to reduce
++      // race conditions between automated recovery wake flows and quick
++      // human/operator closures. If this wake originated from a
++      // source_scoped_recovery_action (or carries recoveryActionId), allow a
++      // brief grace window during which the queued run is not considered stale.
++      const isRecoveryWake = Boolean(context.recoveryActionId || wakeReason === 'source_scoped_recovery_action');
++      const graceWindowSecs = Number(process.env.RECOVERY_WAKE_GRACE_SECS) || 30 * 60; // default 30 minutes
++      if (isRecoveryWake) {
++        // issue.updated_at is authoritative for recent status changes; fall back
++        // to completed_at/closed timestamps if available. If issue.updated_at is
++        // not present in the projected select above, conservatively skip the
++        // protection.
++        const issueUpdatedAtRaw: any = (issue as any).updatedAt ?? (issue as any).completed_at ?? null;
++        if (issueUpdatedAtRaw) {
++          const issueUpdatedAt = new Date(issueUpdatedAtRaw as string);
++          const ageMs = Date.now() - issueUpdatedAt.getTime();
++          if (ageMs <= graceWindowSecs * 1000) {
++            // Within protection window — do not mark stale here.
++            return { stale: false };
++          }
++        }
++      }
++
++      if (!resumeIntent && !wakeCommentId) {
++        return {
++          stale: true,
++          errorCode: "issue_terminal_status",
++          reason: `Cancelled because issue reached terminal status (${issue.status}) before the queued run could start`,
++          details: { issueId, currentStatus: issue.status },
++        };
++      }
++    }
+*** End Patch

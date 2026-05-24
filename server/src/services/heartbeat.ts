@@ -9651,7 +9651,16 @@ export function heartbeatService(db: Db, options: HeartbeatServiceOptions = {}) 
       const run = typeof runOrLookup === "string" ? await getRunLogAccess(runOrLookup) : runOrLookup;
       const runId = typeof runOrLookup === "string" ? runOrLookup : runOrLookup.id;
       if (!run) throw notFound("Heartbeat run not found");
-      if (!run.logStore || !run.logRef) throw notFound("Run log not found");
+      if (!run.logStore || !run.logRef) {
+        // Provide a structured error payload so callers can distinguish between
+        // "no persisted log recorded for this run" and an actual missing file on
+        // the backing store. This is non-destructive — status code remains 404
+        // for compatibility but monitoring can filter on errorCode.
+        throw new HttpError(404, "Run log not found", {
+          errorCode: "run_log_absent",
+          reason: "run finished without persisted log",
+        });
+      }
 
       const result = await runLogStore.read(
         {

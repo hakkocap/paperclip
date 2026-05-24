@@ -1,0 +1,17 @@
+[Unit]
+Description=Paperclip Server (user hakko)
+After=network.target
+
+[Service]
+Type=simple
+User=hakkocap
+WorkingDirectory=/home/hakkocap/paperclip
+Environment="PAPERCLIP_UI_DEV_MIDDLEWARE=false"
+ExecStart=/usr/bin/env node /home/hakkocap/paperclip/server/dist/index.js
+Restart=always
+RestartSec=5
+StandardOutput=file:/home/hakkocap/paperclip/build_logs/paperclip.stdout.log
+StandardError=file:/home/hakkocap/paperclip/build_logs/paperclip.stderr.log
+
+[Install]
+WantedBy=default.target
