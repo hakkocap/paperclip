@@ -623,6 +623,28 @@ export const MarkdownEditor = forwardRef<MarkdownEditorRef, MarkdownEditorProps>
     }
   }, []);
 
+  // IME composition handlers: keep a ref so composition state survives
+  // re-renders and does not trigger controlled-value echoes while composing.
+  const onCompositionStart = useCallback(() => {
+    isComposingRef.current = true;
+  }, []);
+
+  const onCompositionEnd = useCallback(() => {
+    isComposingRef.current = false;
+    // When composition ends, push the editor's current markdown to the
+    // controlled parent if it differs. Use requestAnimationFrame to let
+    // the DOM update the composed character first.
+    requestAnimationFrame(() => {
+      const current = latestValueRef.current;
+      if (current !== valueRef.current) {
+        valueRef.current = current;
+        latestValueRef.current = current;
+        onChange(current);
+      }
+    });
+  }, [onChange]);
+
+
   const filteredMentions = useMemo<AutocompleteOption[]>(() => {
     if (!mentionState) return [];
     const q = mentionState.query.trim().toLowerCase();
